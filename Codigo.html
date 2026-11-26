@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grupo 1: Administración de comandos CMD, PowerShell y Shell | Sistemas Operativos</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slateDark: '#0f172a',
+            steelBlue: '#1e3a8a',
+            termGreen: '#10b981',
+            termCyan: '#06b6d4',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Personalización de barras de desplazamiento y detalles técnicos */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+    .nav-link.active {
+      background-color: #eff6ff;
+      color: #1d4ed8;
+      border-left: 3px solid #2563eb;
+      font-weight: 600;
+    }
+    @media print {
+      #sidebar, #mobile-header, .no-print {
+        display: none !important;
+      }
+      main {
+        margin-left: 0 !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-cyan-100 selection:text-slate-900">
+
+  <!-- Notificación Toast Flotante (Reemplazo seguro de alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-sm transition-all duration-300">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+    <span id="toast-msg">Acción completada</span>
+  </div>
+
+  <!-- Encabezado Móvil -->
+  <header id="mobile-header" class="lg:hidden fixed top-0 inset-x-0 z-40 bg-slate-900 text-white px-4 py-3 flex items-center justify-between shadow-md">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center font-mono font-bold text-sm text-white">
+        &gt;_
+      </div>
+      <div>
+        <span class="font-bold text-sm block leading-tight">Sistemas Operativos</span>
+        <span class="text-xs text-slate-400">Grupo 1 · CLI &amp; Terminales</span>
+      </div>
+    </div>
+    <button id="menu-toggle" aria-label="Abrir menú" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 focus:outline-none">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+  </header>
+
+  <!-- Fondo oscuro móvil al abrir menú -->
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+
+  <!-- Barra de Navegación Lateral Fija -->
+  <aside id="sidebar" class="fixed top-0 left-0 z-40 h-screen w-72 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+    <!-- Cabecera Sidebar -->
+    <div class="p-5 border-b border-slate-100 bg-slate-900 text-white">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center font-mono font-bold text-base shadow-inner">
+          &gt;_
+        </div>
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-cyan-400 font-semibold block">Proyecto Integrador</span>
+          <h1 class="font-bold text-sm leading-snug text-white">Grupo 1: Terminales CLI</h1>
+        </div>
+      </div>
+    </div>
+
+    <!-- Índice de 11 Secciones -->
+    <nav class="flex-1 overflow-y-auto py-3 px-2.5 space-y-0.5 text-sm" aria-label="Índice de secciones">
+      <a href="#sec-1" class="nav-link active flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+        <span class="font-mono text-xs text-slate-400 w-5">01</span> Inicio / Portada
+      </a>
+      <a href="#sec-2" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+        <span class="font-mono text-xs text-slate-400 w-5">02</span> Introducción
+      </a>
+      <a href="#sec-3" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+        <span class="font-mono text-xs text-slate-400 w-5">03</span> Objetivos de aprendizaje
+      </a>
+      <a href="#sec-4" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+        <span class="font-mono text-xs text-slate-400 w-5">04</span> Fundamentos técnicos
+      </a>
+      <a href="#sec-5" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+        <span class="font-mono text-xs text-slate-400 w-5">05</span> Herramientas utilizadas
+      </a>
+      <a href="#sec-6" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+        <span class="font-mono text-xs text-slate-400 w-5">06</span> Tutorial paso a paso
+      </a>
+      <a href="#sec-7" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+        <span class="font-mono text-xs text-slate-400 w-5">07</span> Laboratorio práctico
+      </a>
+      <a href="#sec-8" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+        <span class="font-mono text-xs text-slate-400 w-5">08</span> Evidencias (Capturas)
+      </a>
+      <a href="#sec-9" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+        <span class="font-mono text-xs text-slate-400 w-5">09</span> Diagnóstico y errores
+      </a>
+      <a href="#sec-10" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+        <span class="font-mono text-xs text-slate-400 w-5">10</span> Evaluación interactiva
+      </a>
+      <a href="#sec-11" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+        <span class="font-mono text-xs text-slate-400 w-5">11</span> Bibliografía e IA
+      </a>
+    </nav>
+
+    <!-- Pie del Sidebar -->
+    <div class="p-4 border-t border-slate-100 bg-slate-50 text-xs text-slate-500">
+      <div class="flex items-center justify-between mb-2">
+        <span>3.º Medio · Programación</span>
+        <button onclick="window.print()" class="no-print text-blue-600 hover:text-blue-800 font-medium underline">Imprimir / PDF</button>
+      </div>
+      <p class="text-[11px] text-slate-400">Asignatura: Sistemas Operativos</p>
+    </div>
+  </aside>
+
+  <!-- Contenido Principal -->
+  <main class="lg:ml-72 pt-20 lg:pt-8 pb-20 px-4 sm:px-8 max-w-6xl mx-auto space-y-12">
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 01: INICIO / PORTADA                                          -->
+    <!-- ===================================================================== -->
+    <section id="sec-1" class="scroll-mt-24 bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white rounded-2xl p-6 sm:p-10 shadow-xl border border-slate-700/70 relative overflow-hidden">
+      <!-- Decoración sutil de fondo -->
+      <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-cyan-500/10 blur-2xl pointer-events-none"></div>
+      <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-emerald-500/10 blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-8 items-center">
+        <!-- Columna izquierda: Títulos y metadatos editables -->
+        <div class="xl:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-semibold tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            PROYECTO INTEGRADOR · SISTEMAS OPERATIVOS
+          </div>
+
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+            Grupo 1: Administración de comandos <span class="text-cyan-400">CMD</span>, <span class="text-blue-300">PowerShell</span> y <span class="text-emerald-400">Shell</span>
+          </h1>
+
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Comandos básicos, estructura de directorios, gestión de archivos, administración de procesos y diferencias arquitectónicas entre intérpretes de comandos. Ejecución práctica para crear, copiar, mover, eliminar y consultar recursos del sistema.
+          </p>
+
+          <!-- Tarjeta editable de identificación del equipo -->
+          <div class="bg-slate-950/60 backdrop-blur-xs border border-slate-700/80 rounded-xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ficha del Equipo (Campos editables)</span>
+              <button onclick="saveGroupMeta()" class="no-print text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-lg font-medium transition-colors">
+                Guardar datos
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div>
+                <label for="meta-members" class="block text-xs text-slate-400 mb-1">Integrantes del Grupo 1</label>
+                <input id="meta-members" type="text" value="Rodolfo Vega, Joaquín Meriño" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white focus:outline-none focus:border-cyan-400" />
+              </div>
+              <div>
+                <label for="meta-course" class="block text-xs text-slate-400 mb-1">Curso y Especialidad</label>
+                <input id="meta-course" type="text" value="3.º Medio · Especialidad de Programación" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white focus:outline-none focus:border-cyan-400" />
+              </div>
+              <div>
+                <label for="meta-subject" class="block text-xs text-slate-400 mb-1">Asignatura</label>
+                <input id="meta-subject" type="text" value="Sistemas Operativos" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white focus:outline-none focus:border-cyan-400" />
+              </div>
+              <div>
+                <label for="meta-date" class="block text-xs text-slate-400 mb-1">Fecha de entrega</label>
+                <input id="meta-date" type="text" value="Noviembre 2026" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white focus:outline-none focus:border-cyan-400" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna derecha: Ilustración SVG Vectorial de las 3 Terminales -->
+        <div class="xl:col-span-5">
+          <div class="bg-slate-950/70 border border-slate-700/80 rounded-2xl p-4 shadow-inner">
+            <svg viewBox="0 0 460 320" class="w-full h-auto" role="img" aria-label="Ilustración comparativa de ventanas CMD, PowerShell y Bash">
+              <!-- Fondo rejilla sutil -->
+              <defs>
+                <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" stroke-width="0.8"/>
+                </pattern>
+              </defs>
+              <rect width="460" height="320" rx="12" fill="#090d16" />
+              <rect width="460" height="320" rx="12" fill="url(#grid)" />
+
+              <!-- Ventana 1: CMD (Atrás izquierda) -->
+              <g transform="translate(20, 22)">
+                <rect width="260" height="145" rx="8" fill="#0c0c0c" stroke="#475569" stroke-width="1.5"/>
+                <path d="M 0 8 Q 0 0 8 0 L 252 0 Q 260 0 260 8 L 260 24 L 0 24 Z" fill="#1e293b"/>
+                <circle cx="14" cy="12" r="4" fill="#ef4444"/>
+                <circle cx="28" cy="12" r="4" fill="#f59e0b"/>
+                <circle cx="42" cy="12" r="4" fill="#10b981"/>
+                <text x="60" y="16" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">cmd.exe — Símbolo del sistema</text>
+                <text x="14" y="46" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10">Microsoft Windows [Versión 10.0]</text>
+                <text x="14" y="66" fill="#f8fafc" font-family="JetBrains Mono, monospace" font-size="10">C:\Users\Grupo1&gt; mkdir proyecto</text>
+                <text x="14" y="84" fill="#f8fafc" font-family="JetBrains Mono, monospace" font-size="10">C:\Users\Grupo1&gt; dir /b</text>
+                <text x="14" y="102" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="10">proyecto</text>
+              </g>
+
+              <!-- Ventana 2: PowerShell (Centro derecha) -->
+              <g transform="translate(175, 88)">
+                <rect width="265" height="150" rx="8" fill="#012456" stroke="#3b82f6" stroke-width="1.5"/>
+                <path d="M 0 8 Q 0 0 8 0 L 257 0 Q 265 0 265 8 L 265 24 L 0 24 Z" fill="#1d4ed8"/>
+                <circle cx="14" cy="12" r="4" fill="#ef4444"/>
+                <circle cx="28" cy="12" r="4" fill="#f59e0b"/>
+                <circle cx="42" cy="12" r="4" fill="#10b981"/>
+                <text x="60" y="16" fill="#eff6ff" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">pwsh — Windows PowerShell</text>
+                <text x="14" y="46" fill="#93c5fd" font-family="JetBrains Mono, monospace" font-size="10">PS C:\Grupo1&gt; Get-ChildItem</text>
+                <text x="14" y="66" fill="#fde047" font-family="JetBrains Mono, monospace" font-size="10">Mode   LastWriteTime     Name</text>
+                <text x="14" y="84" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="10">d----- 26-11-2026 14:30  logs</text>
+                <text x="14" y="102" fill="#93c5fd" font-family="JetBrains Mono, monospace" font-size="10">PS C:\Grupo1&gt; Get-Process | Select -First 2</text>
+              </g>
+
+              <!-- Ventana 3: Bash / Shell (Abajo izquierda) -->
+              <g transform="translate(32, 160)">
+                <rect width="275" height="142" rx="8" fill="#111827" stroke="#10b981" stroke-width="1.5"/>
+                <path d="M 0 8 Q 0 0 8 0 L 267 0 Q 275 0 275 8 L 275 24 L 0 24 Z" fill="#064e3b"/>
+                <circle cx="14" cy="12" r="4" fill="#ef4444"/>
+                <circle cx="28" cy="12" r="4" fill="#f59e0b"/>
+                <circle cx="42" cy="12" r="4" fill="#10b981"/>
+                <text x="60" y="16" fill="#d1fae5" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">bash — Linux / POSIX Shell</text>
+                <text x="14" y="46" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="10">grupo1@so-lab:~$ <tspan fill="#f8fafc">mkdir -p app/src</tspan></text>
+                <text x="14" y="66" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="10">grupo1@so-lab:~$ <tspan fill="#f8fafc">ls -la app/</tspan></text>
+                <text x="14" y="84" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10">drwxr-xr-x 2 grupo1 grupo1 4096 src</text>
+                <text x="14" y="104" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="10">grupo1@so-lab:~$ <tspan fill="#22d3ee">ps aux | head -n 3</tspan></text>
+              </g>
+            </svg>
+            <p class="text-center text-xs text-slate-400 mt-2">Representación visual de los tres intérpretes abordados en el proyecto</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 02: INTRODUCCIÓN                                              -->
+    <!-- ===================================================================== -->
+    <section id="sec-2" class="scroll-mt-24 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+      <div class="flex items-center gap-3 mb-4">
+        <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-mono text-xs font-bold">02</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Introducción</h2>
+      </div>
+      <div class="space-y-4 text-slate-600 leading-relaxed text-sm sm:text-base">
+        <p>
+          En la administración profesional de sistemas operativos, desarrollo de software e infraestructura en la nube, la <strong>Interfaz de Línea de Comandos (CLI, <em>Command-Line Interface</em>)</strong> constituye una herramienta indispensable. A diferencia de las interfaces gráficas de usuario (GUI), la terminal permite interactuar directamente con el núcleo y los servicios del sistema operativo mediante instrucciones textuales precisas, consumiendo mínimos recursos de memoria y procesador.
+        </p>
+        <p>
+          Dominar los principales intérpretes de comandos —<strong>CMD (Símbolo del sistema)</strong> y <strong>PowerShell</strong> en entornos Microsoft Windows, junto con <strong>Shell/Bash</strong> en sistemas operativos tipo Unix y distribuciones GNU/Linux— capacita al estudiante de programación para automatizar tareas repetitivas, gestionar jerarquías de directorios, manipular archivos de configuración, diagnosticar fallos y supervisar procesos activos tanto de forma local como remota mediante conexiones seguras (SSH).
+        </p>
+        <div class="bg-slate-50 border-l-4 border-cyan-500 p-4 rounded-r-xl text-sm text-slate-700">
+          <strong>Relevancia en Programación:</strong> Herramientas modernas como Git, Docker, gestores de paquetes (npm, pip) y servidores Linux dependen directamente de la fluidez en el uso de comandos de terminal.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 03: OBJETIVOS DE APRENDIZAJE                                  -->
+    <!-- ===================================================================== -->
+    <section id="sec-3" class="scroll-mt-24 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-mono text-xs font-bold">03</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Objetivos de aprendizaje</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Objetivo General -->
+        <div class="md:col-span-1 bg-gradient-to-br from-blue-900 to-slate-900 text-white rounded-xl p-6 flex flex-col justify-between shadow-md">
+          <div>
+            <span class="inline-block px-2.5 py-1 bg-cyan-500/20 text-cyan-300 rounded-md text-xs font-semibold uppercase tracking-wider mb-3">Objetivo General</span>
+            <p class="text-sm sm:text-base leading-relaxed text-slate-100">
+              Comprender y operar los intérpretes de comandos <strong>CMD, PowerShell y Shell (Bash)</strong>, ejecutando instrucciones fundamentales para la administración de directorios, archivos y procesos, e identificando sus diferencias arquitectónicas en sistemas Windows y Unix/Linux.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-700/70 text-xs text-slate-400 font-mono">
+            Competencia Técnica · 3.º Medio
+          </div>
+        </div>
+
+        <!-- Objetivos Específicos -->
+        <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+            <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm mb-2.5">1</div>
+            <h3 class="font-semibold text-slate-900 text-sm mb-1">Estructura y navegación</h3>
+            <p class="text-xs sm:text-sm text-slate-600">Diferenciar la jerarquía de directorios basada en unidades (<code class="font-mono text-xs bg-slate-200 px-1 rounded">C:\</code>) frente al árbol único (<code class="font-mono text-xs bg-slate-200 px-1 rounded">/</code>), utilizando rutas absolutas y relativas.</p>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+            <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm mb-2.5">2</div>
+            <h3 class="font-semibold text-slate-900 text-sm mb-1">Operaciones CRUD en sistema de archivos</h3>
+            <p class="text-xs sm:text-sm text-slate-600">Ejecutar comandos para crear, consultar, copiar, mover, renombrar y eliminar archivos y carpetas en los tres entornos de consola.</p>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+            <div class="w-8 h-8 rounded-lg bg-cyan-100 text-cyan-700 flex items-center justify-center font-bold text-sm mb-2.5">3</div>
+            <h3 class="font-semibold text-slate-900 text-sm mb-1">Supervisión de procesos</h3>
+            <p class="text-xs sm:text-sm text-slate-600">Listar procesos en ejecución, identificar su identificador único (PID) y finalizar tareas bloqueadas de forma controlada.</p>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+            <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm mb-2.5">4</div>
+            <h3 class="font-semibold text-slate-900 text-sm mb-1">Contraste entre intérpretes</h3>
+            <p class="text-xs sm:text-sm text-slate-600">Distinguir el procesamiento basado en texto plano (CMD/Bash) frente al enfoque orientado a objetos .NET de PowerShell.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 04: FUNDAMENTOS TÉCNICOS                                      -->
+    <!-- ===================================================================== -->
+    <section id="sec-4" class="scroll-mt-24 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-8">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-mono text-xs font-bold">04</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Fundamentos técnicos</h2>
+      </div>
+
+      <!-- 4.1 Diferencias entre terminales -->
+      <div>
+        <h3 class="text-lg font-bold text-slate-800 mb-4">4.1 Diferencias arquitectónicas entre CMD, PowerShell y Shell/Bash</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- CMD -->
+          <div class="rounded-xl border border-slate-200 p-5 bg-slate-50">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono font-bold text-sm px-2.5 py-1 rounded bg-slate-900 text-white">CMD (cmd.exe)</span>
+              <span class="text-xs font-medium text-slate-500">Heredero de MS-DOS</span>
+            </div>
+            <ul class="space-y-2 text-sm text-slate-600">
+              <li><strong>Entrada/Salida:</strong> Texto plano sin estructura.</li>
+              <li><strong>Sintaxis:</strong> Comandos heredados de DOS (<code class="font-mono text-xs">dir</code>, <code class="font-mono text-xs">copy</code>, <code class="font-mono text-xs">del</code>) con modificadores precedidos por barra diagonal (<code class="font-mono text-xs">/s</code>, <code class="font-mono text-xs">/q</code>).</li>
+              <li><strong>Limitación:</strong> Capacidad limitada para automatización compleja o manipulación de datos estructurados.</li>
+            </ul>
+          </div>
+
+          <!-- PowerShell -->
+          <div class="rounded-xl border border-blue-200 p-5 bg-blue-50/50">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono font-bold text-sm px-2.5 py-1 rounded bg-blue-800 text-white">PowerShell</span>
+              <span class="text-xs font-medium text-blue-700">Basado en .NET</span>
+            </div>
+            <ul class="space-y-2 text-sm text-slate-600">
+              <li><strong>Entrada/Salida:</strong> <strong>Objetos .NET</strong> completos con propiedades y métodos.</li>
+              <li><strong>Sintaxis:</strong> Usa <em>cmdlets</em> con convención estricta <code class="font-mono text-xs">Verbo-Sustantivo</code> (ej. <code class="font-mono text-xs">Get-Process</code>, <code class="font-mono text-xs">New-Item</code>).</li>
+              <li><strong>Ventaja:</strong> Multiplataforma (PowerShell 7+) y potente canalización (<em>pipeline</em>) de objetos sin tener que analizar texto manualmente.</li>
+            </ul>
+          </div>
+
+          <!-- Shell / Bash -->
+          <div class="rounded-xl border border-emerald-200 p-5 bg-emerald-50/50">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono font-bold text-sm px-2.5 py-1 rounded bg-emerald-800 text-white">Shell / Bash</span>
+              <span class="text-xs font-medium text-emerald-700">Estándar POSIX / Linux</span>
+            </div>
+            <ul class="space-y-2 text-sm text-slate-600">
+              <li><strong>Entrada/Salida:</strong> Flujos de texto estándar (<code class="font-mono text-xs">stdin</code>, <code class="font-mono text-xs">stdout</code>, <code class="font-mono text-xs">stderr</code>).</li>
+              <li><strong>Sintaxis:</strong> Comandos breves sensibles a mayúsculas/minúsculas (<code class="font-mono text-xs">ls -la</code>, <code class="font-mono text-xs">cp -r</code>, <code class="font-mono text-xs">rm -rf</code>).</li>
+              <li><strong>Ventaja:</strong> Filosofía Unix de herramientas pequeñas combinables mediante tuberías (<code class="font-mono text-xs">|</code>) y redirecciones (<code class="font-mono text-xs">&gt;</code>, <code class="font-mono text-xs">&gt;&gt;</code>).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4.2 Estructura de directorios y Diagrama SVG -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center pt-2">
+        <div class="lg:col-span-6 space-y-4">
+          <h3 class="text-lg font-bold text-slate-800">4.2 Estructura de directorios, archivos y procesos</h3>
+          <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+            <p>
+              <strong>Sistema de archivos y rutas:</strong> Windows organiza los volúmenes mediante letras de unidad (como <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">C:\</code>) y emplea la barra invertida (<code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">\</code>) como separador. Por el contrario, Linux y sistemas Unix unifican todos los dispositivos bajo una única raíz (<code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">/</code>) y utilizan la barra diagonal (<code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">/</code>).
+            </p>
+            <p>
+              <strong>Rutas absolutas vs. relativas:</strong> Una <em>ruta absoluta</em> especifica la ubicación exacta desde la raíz del sistema (ej. <code class="font-mono text-xs">/home/usuario/docs</code> o <code class="font-mono text-xs">C:\Users\docs</code>). Una <em>ruta relativa</em> parte del directorio actual usando <code class="font-mono text-xs">.</code> (directorio actual) y <code class="font-mono text-xs">..</code> (directorio padre).
+            </p>
+            <p>
+              <strong>Gestión de procesos:</strong> Un proceso es una instancia de un programa en ejecución. Cada proceso recibe un identificador numérico único llamado <strong>PID (Process ID)</strong>, permitiendo al administrador monitorear su consumo de CPU/RAM o detenerlo si deja de responder.
+            </p>
+          </div>
+        </div>
+
+        <!-- Diagrama SVG Comparativo de Árbol de Directorios -->
+        <div class="lg:col-span-6 bg-slate-900 rounded-xl p-4 border border-slate-700">
+          <svg viewBox="0 0 500 280" class="w-full h-auto" role="img" aria-label="Diagrama comparativo de estructura de directorios entre Windows y Linux">
+            <text x="250" y="22" text-anchor="middle" fill="#f8fafc" font-family="Inter, sans-serif" font-size="12" font-weight="700">Comparación de Jerarquía de Directorios</text>
+            <line x1="250" y1="36" x2="250" y2="265" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+            <!-- Lado Izquierdo: Windows -->
+            <text x="125" y="46" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">WINDOWS (Separador: \)</text>
+            <rect x="85" y="58" width="80" height="24" rx="5" fill="#1e3a8a" stroke="#60a5fa"/>
+            <text x="125" y="74" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">C:\ (Raíz)</text>
+
+            <line x1="125" y1="82" x2="125" y2="105" stroke="#64748b" stroke-width="1.5"/>
+            <line x1="65" y1="105" x2="185" y2="105" stroke="#64748b" stroke-width="1.5"/>
+            <line x1="65" y1="105" x2="65" y2="120" stroke="#64748b" stroke-width="1.5"/>
+            <line x1="185" y1="105" x2="185" y2="120" stroke="#64748b" stroke-width="1.5"/>
+
+            <rect x="25" y="120" width="80" height="22" rx="4" fill="#1e293b" stroke="#475569"/>
+            <text x="65" y="135" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="10">Windows</text>
+
+            <rect x="145" y="120" width="80" height="22" rx="4" fill="#1e293b" stroke="#475569"/>
+            <text x="185" y="135" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="10">Users</text>
+
+            <line x1="185" y1="142" x2="185" y2="165" stroke="#64748b" stroke-width="1.5"/>
+            <rect x="140" y="165" width="90" height="22" rx="4" fill="#0f766e" stroke="#2dd4bf"/>
+            <text x="185" y="180" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="10">Grupo1</text>
+
+            <line x1="185" y1="187" x2="185" y2="210" stroke="#64748b" stroke-width="1.5"/>
+            <rect x="130" y="210" width="110" height="22" rx="4" fill="#1e293b" stroke="#38bdf8"/>
+            <text x="185" y="225" text-anchor="middle" fill="#7dd3fc" font-family="JetBrains Mono, monospace" font-size="9.5">notas.txt</text>
+            <text x="125" y="256" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9">C:\Users\Grupo1\notas.txt</text>
+
+            <!-- Lado Derecho: Linux / Unix -->
+            <text x="375" y="46" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">LINUX / UNIX (Separador: /)</text>
+            <rect x="335" y="58" width="80" height="24" rx="5" fill="#065f46" stroke="#34d399"/>
+            <text x="375" y="74" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">/ (Root)</text>
+
+            <line x1="375" y1="82" x2="375" y2="105" stroke="#64748b" stroke-width="1.5"/>
+            <line x1="315" y1="105" x2="435" y2="105" stroke="#64748b" stroke-width="1.5"/>
+            <line x1="315" y1="105" x2="315" y2="120" stroke="#64748b" stroke-width="1.5"/>
+            <line x1="435" y1="105" x2="435" y2="120" stroke="#64748b" stroke-width="1.5"/>
+
+            <rect x="280" y="120" width="70" height="22" rx="4" fill="#1e293b" stroke="#475569"/>
+            <text x="315" y="135" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="10">etc</text>
+
+            <rect x="400" y="120" width="70" height="22" rx="4" fill="#1e293b" stroke="#475569"/>
+            <text x="435" y="135" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="10">home</text>
+
+            <line x1="435" y1="142" x2="435" y2="165" stroke="#64748b" stroke-width="1.5"/>
+            <rect x="390" y="165" width="90" height="22" rx="4" fill="#0f766e" stroke="#2dd4bf"/>
+            <text x="435" y="180" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="10">grupo1</text>
+
+            <line x1="435" y1="187" x2="435" y2="210" stroke="#64748b" stroke-width="1.5"/>
+            <rect x="380" y="210" width="110" height="22" rx="4" fill="#1e293b" stroke="#34d399"/>
+            <text x="435" y="225" text-anchor="middle" fill="#6ee7b7" font-family="JetBrains Mono, monospace" font-size="9.5">notas.txt</text>
+            <text x="375" y="256" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9">/home/grupo1/notas.txt</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 4.3 Tabla Comparativa de Equivalencias de Comandos -->
+      <div>
+        <h3 class="text-lg font-bold text-slate-800 mb-3">4.3 Tabla comparativa de equivalencias de comandos</h3>
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-900 text-white">
+                <th class="py-3 px-4 font-semibold">Operación / Acción</th>
+                <th class="py-3 px-4 font-semibold font-mono text-slate-200">CMD (Windows)</th>
+                <th class="py-3 px-4 font-semibold font-mono text-cyan-300">PowerShell</th>
+                <th class="py-3 px-4 font-semibold font-mono text-emerald-300">Shell / Bash (Linux)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 bg-white">
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-4 font-medium text-slate-800">Mostrar directorio actual</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-slate-700">cd <span class="text-slate-400">o</span> echo %CD%</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-blue-700">Get-Location <span class="text-slate-400">(pwd)</span></td>
+                <td class="py-2.5 px-4 font-mono text-xs text-emerald-700">pwd</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-4 font-medium text-slate-800">Listar archivos y carpetas</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-slate-700">dir /a</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-blue-700">Get-ChildItem -Force</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-emerald-700">ls -la</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-4 font-medium text-slate-800">Cambiar de directorio</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-slate-700">cd ruta\carpeta</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-blue-700">Set-Location ruta\carpeta</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-emerald-700">cd ruta/carpeta</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-4 font-medium text-slate-800">Crear un directorio</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-slate-700">mkdir nombre</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-blue-700">New-Item -ItemType Directory -Name nombre</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-emerald-700">mkdir -p nombre</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-4 font-medium text-slate-800">Crear archivo vacío / con texto</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-slate-700">echo hola &gt; archivo.txt</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-blue-700">New-Item archivo.txt -Value "hola"</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-emerald-700">touch archivo.txt <span class="text-slate-400">/</span> echo "hola" &gt; archivo.txt</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-4 font-medium text-slate-800">Consultar contenido de archivo</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-slate-700">type archivo.txt</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-blue-700">Get-Content archivo.txt</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-emerald-700">cat archivo.txt</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-4 font-medium text-slate-800">Copiar archivo o carpeta</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-slate-700">copy orig.txt dest.txt <span class="text-slate-400">/</span> xcopy /E</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-blue-700">Copy-Item orig.txt dest.txt -Recurse</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-emerald-700">cp -r orig.txt dest.txt</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-4 font-medium text-slate-800">Mover o renombrar</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-slate-700">move orig.txt nuevo.txt</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-blue-700">Move-Item orig.txt nuevo.txt</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-emerald-700">mv orig.txt nuevo.txt</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-4 font-medium text-slate-800">Eliminar archivo / directorio</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-slate-700">del arch.txt <span class="text-slate-400">/</span> rmdir /s /q dir</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-blue-700">Remove-Item ruta -Recurse -Force</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-emerald-700">rm arch.txt <span class="text-slate-400">/</span> rm -rf dir</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-4 font-medium text-slate-800">Listar procesos activos</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-slate-700">tasklist</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-blue-700">Get-Process</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-emerald-700">ps aux <span class="text-slate-400">o</span> top</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-4 font-medium text-slate-800">Terminar proceso por PID</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-slate-700">taskkill /PID 1234 /F</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-blue-700">Stop-Process -Id 1234 -Force</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-emerald-700">kill -9 1234</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-4 font-medium text-slate-800">Limpiar pantalla de terminal</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-slate-700">cls</td>
+                <td class="py-2.5 px-4 font-mono text-xs text-blue-700">Clear-Host <span class="text-slate-400">(cls)</span></td>
+                <td class="py-2.5 px-4 font-mono text-xs text-emerald-700">clear <span class="text-slate-400">(Ctrl+L)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 05: HERRAMIENTAS UTILIZADAS                                   -->
+    <!-- ===================================================================== -->
+    <section id="sec-5" class="scroll-mt-24 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-mono text-xs font-bold">05</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Herramientas utilizadas</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="border border-slate-200 rounded-xl p-5 hover:border-slate-400 transition-colors">
+          <div class="w-10 h-10 rounded-lg bg-slate-900 text-white font-mono font-bold flex items-center justify-center mb-3 text-sm">CMD</div>
+          <h3 class="font-bold text-slate-900 text-base mb-1.5">Símbolo del Sistema</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Intérprete nativo de Windows (<code class="font-mono text-xs">cmd.exe</code>) empleado para ejecutar comandos clásicos de gestión de archivos, scripts <code class="font-mono text-xs">.bat</code> y utilidades de red y procesos.</p>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl p-5 hover:border-blue-400 transition-colors">
+          <div class="w-10 h-10 rounded-lg bg-blue-800 text-white font-mono font-bold flex items-center justify-center mb-3 text-sm">PS&gt;</div>
+          <h3 class="font-bold text-slate-900 text-base mb-1.5">Windows PowerShell</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Consola avanzada de administración y lenguaje de scripting orientado a objetos .NET (<code class="font-mono text-xs">.ps1</code>), ideal para consultas filtradas y automatización moderna.</p>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl p-5 hover:border-emerald-400 transition-colors">
+          <div class="w-10 h-10 rounded-lg bg-emerald-800 text-white font-mono font-bold flex items-center justify-center mb-3 text-sm">$ _</div>
+          <h3 class="font-bold text-slate-900 text-base mb-1.5">Bash / GNU Shell</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Intérprete estándar en distribuciones Linux (Ubuntu/Debian), ejecutado mediante máquina virtual, WSL2 (Windows Subsystem for Linux) o Git Bash.</p>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl p-5 hover:border-cyan-400 transition-colors">
+          <div class="w-10 h-10 rounded-lg bg-cyan-700 text-white font-mono font-bold flex items-center justify-center mb-3 text-sm">WT</div>
+          <h3 class="font-bold text-slate-900 text-base mb-1.5">Windows Terminal</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Emulador de terminal moderno con pestañas múltiples que permite ejecutar simultáneamente sesiones de CMD, PowerShell y Bash en una misma ventana.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 06: TUTORIAL PRÁCTICO PASO A PASO                             -->
+    <!-- ===================================================================== -->
+    <section id="sec-6" class="scroll-mt-24 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div class="flex items-center gap-3">
+          <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-mono text-xs font-bold">06</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Tutorial práctico paso a paso</h2>
+        </div>
+
+        <!-- Selector de Pestañas -->
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start" role="tablist">
+          <button onclick="switchTab('cmd')" id="tab-cmd" role="tab" aria-selected="true" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 text-white shadow-xs transition-all">
+            CMD (Windows)
+          </button>
+          <button onclick="switchTab('ps')" id="tab-ps" role="tab" aria-selected="false" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+            PowerShell
+          </button>
+          <button onclick="switchTab('bash')" id="tab-bash" role="tab" aria-selected="false" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+            Shell / Bash
+          </button>
+        </div>
+      </div>
+
+      <p class="text-sm text-slate-600 mb-6">
+        Selecciona una terminal arriba para visualizar el flujo completo de trabajo: <strong>crear estructura de carpetas, generar archivos, listar, copiar, mover/renombrar, consultar procesos y eliminar recursos</strong>.
+      </p>
+
+      <!-- Contenido Pestaña 1: CMD -->
+      <div id="panel-cmd" class="tab-panel space-y-4">
+        <div class="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800">
+            <span class="font-mono text-xs text-slate-300">Flujo completo en Símbolo del Sistema (cmd.exe)</span>
+            <button onclick="copyCode('code-cmd')" class="text-xs bg-slate-800 hover:bg-slate-700 text-cyan-300 px-3 py-1 rounded-md font-mono transition-colors">Copiar comandos</button>
+          </div>
+          <pre id="code-cmd" class="p-4 text-xs sm:text-sm font-mono text-slate-100 overflow-x-auto leading-relaxed">:: Paso 1: Crear directorio principal y subcarpetas de trabajo
+mkdir C:\Lab_Grupo1\documentos C:\Lab_Grupo1\respaldo
+cd C:\Lab_Grupo1\documentos
+
+:: Paso 2: Crear archivo de texto y consultar su contenido
+echo Registro de laboratorio CMD - Grupo 1 > informe.txt
+type informe.txt
+
+:: Paso 3: Listar archivos y estructura de directorios
+dir /b
+tree C:\Lab_Grupo1 /F
+
+:: Paso 4: Copiar el archivo hacia la carpeta de respaldo
+copy informe.txt C:\Lab_Grupo1\respaldo\informe_copia.txt
+
+:: Paso 5: Mover y renombrar un archivo
+move C:\Lab_Grupo1\respaldo\informe_copia.txt C:\Lab_Grupo1\informe_final.txt
+
+:: Paso 6: Consultar procesos activos (filtrando por nombre)
+tasklist | findstr /I "explorer"
+
+:: Paso 7: Eliminar archivo temporal y limpiar carpeta de prueba (con precaución)
+del C:\Lab_Grupo1\informe_final.txt
+rmdir /S /Q C:\Lab_Grupo1\respaldo</pre>
+        </div>
+      </div>
+
+      <!-- Contenido Pestaña 2: PowerShell -->
+      <div id="panel-ps" class="tab-panel hidden space-y-4">
+        <div class="bg-[#012456] rounded-xl border border-blue-800 overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-2.5 bg-blue-950 border-b border-blue-800">
+            <span class="font-mono text-xs text-blue-200">Flujo completo en Windows PowerShell / PowerShell 7</span>
+            <button onclick="copyCode('code-ps')" class="text-xs bg-blue-900 hover:bg-blue-800 text-cyan-200 px-3 py-1 rounded-md font-mono transition-colors">Copiar comandos</button>
+          </div>
+          <pre id="code-ps" class="p-4 text-xs sm:text-sm font-mono text-blue-50 overflow-x-auto leading-relaxed"># Paso 1: Crear directorio principal y subcarpetas con New-Item
+New-Item -Path "C:\Lab_Grupo1\documentos", "C:\Lab_Grupo1\respaldo" -ItemType Directory -Force
+Set-Location "C:\Lab_Grupo1\documentos"
+
+# Paso 2: Crear archivo con contenido y leerlo como objeto/texto
+New-Item -Path ".\informe.txt" -ItemType File -Value "Registro de laboratorio PowerShell - Grupo 1" -Force
+Get-Content -Path ".\informe.txt"
+
+# Paso 3: Consultar elementos del directorio (objetos FileInfo / DirectoryInfo)
+Get-ChildItem -Path "C:\Lab_Grupo1" -Recurse
+
+# Paso 4: Copiar archivo hacia respaldo
+Copy-Item -Path ".\informe.txt" -Destination "C:\Lab_Grupo1\respaldo\informe_copia.txt"
+
+# Paso 5: Mover y renombrar el archivo copiado
+Move-Item -Path "C:\Lab_Grupo1\respaldo\informe_copia.txt" -Destination "C:\Lab_Grupo1\informe_final.txt"
+
+# Paso 6: Consultar procesos ordenados por uso de memoria (Top 5)
+Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 5 Id, ProcessName, CPU
+
+# Paso 7: Eliminar archivo y carpeta de respaldo
+Remove-Item -Path "C:\Lab_Grupo1\informe_final.txt" -Force
+Remove-Item -Path "C:\Lab_Grupo1\respaldo" -Recurse -Force</pre>
+        </div>
+      </div>
+
+      <!-- Contenido Pestaña 3: Bash -->
+      <div id="panel-bash" class="tab-panel hidden space-y-4">
+        <div class="bg-slate-900 rounded-xl border border-emerald-800 overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-2.5 bg-emerald-950 border-b border-emerald-800">
+            <span class="font-mono text-xs text-emerald-200">Flujo completo en Shell / Bash (Linux / WSL)</span>
+            <button onclick="copyCode('code-bash')" class="text-xs bg-emerald-900 hover:bg-emerald-800 text-emerald-200 px-3 py-1 rounded-md font-mono transition-colors">Copiar comandos</button>
+          </div>
+          <pre id="code-bash" class="p-4 text-xs sm:text-sm font-mono text-emerald-50 overflow-x-auto leading-relaxed"># Paso 1: Crear árbol de directorios con opción -p (parents)
+mkdir -p ~/lab_grupo1/documentos ~/lab_grupo1/respaldo
+cd ~/lab_grupo1/documentos
+
+# Paso 2: Crear archivo, agregar líneas y consultar su contenido
+echo "Registro de laboratorio Bash - Grupo 1" > informe.txt
+echo "Fecha de ejecución: $(date)" >> informe.txt
+cat informe.txt
+
+# Paso 3: Listar archivos con permisos, propietario y tamaño (-la)
+ls -la ~/lab_grupo1
+
+# Paso 4: Copiar archivo al directorio de respaldo
+cp informe.txt ~/lab_grupo1/respaldo/informe_copia.txt
+
+# Paso 5: Mover y renombrar el archivo
+mv ~/lab_grupo1/respaldo/informe_copia.txt ~/lab_grupo1/informe_final.txt
+
+# Paso 6: Consultar procesos activos del usuario actual
+ps -u $USER
+
+# Paso 7: Eliminar archivo y directorio de respaldo de forma recursiva
+rm -f ~/lab_grupo1/informe_final.txt
+rm -rf ~/lab_grupo1/respaldo</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 07: LABORATORIO PRÁCTICO (TABLA EDITABLE)                     -->
+    <!-- ===================================================================== -->
+    <section id="sec-7" class="scroll-mt-24 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+        <div class="flex items-center gap-3">
+          <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-mono text-xs font-bold">07</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Laboratorio práctico: Bitácora de ejecución</h2>
+        </div>
+        <div class="no-print flex flex-wrap gap-2">
+          <button onclick="addLabRow()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors">
+            + Agregar fila
+          </button>
+          <button onclick="saveLabTable()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">
+            Guardar bitácora
+          </button>
+          <button onclick="resetLabTable()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition-colors">
+            Restaurar valores
+          </button>
+        </div>
+      </div>
+
+      <p class="text-sm text-slate-600 mb-5">
+        Registra directamente en esta tabla interactiva los comandos probados en los equipos del laboratorio, el resultado esperado y la verificación obtenida. Los cambios se almacenan localmente en tu navegador.
+      </p>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table id="lab-table" class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+              <th class="py-3 px-3 font-semibold w-28">Terminal</th>
+              <th class="py-3 px-3 font-semibold">Comando ejecutado</th>
+              <th class="py-3 px-3 font-semibold">Resultado esperado</th>
+              <th class="py-3 px-3 font-semibold">Resultado obtenido</th>
+              <th class="py-3 px-3 font-semibold w-32">Estado</th>
+              <th class="py-3 px-2 font-semibold w-10 no-print"></th>
+            </tr>
+          </thead>
+          <tbody id="lab-tbody" class="divide-y divide-slate-200">
+            <!-- Filas cargadas por JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 08: EVIDENCIAS (4 MARCOS PARA CAPTURAS DE PANTALLA)           -->
+    <!-- ===================================================================== -->
+    <section id="sec-8" class="scroll-mt-24 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-mono text-xs font-bold">08</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Evidencias del laboratorio</h2>
+      </div>
+      <p class="text-sm text-slate-600 mb-6">
+        Utiliza los siguientes 4 recuadros para adjuntar y previsualizar las capturas de pantalla reales obtenidas durante la ejecución de los comandos en cada terminal. Puedes editar los pies de foto según corresponda.
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Marco 1 -->
+        <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 bg-slate-50/70 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono font-bold uppercase text-slate-500">Evidencia #01 · CMD</span>
+              <label class="no-print cursor-pointer text-xs bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded-md font-medium transition-colors">
+                Subir captura
+                <input type="file" accept="image/*" class="hidden" onchange="previewEvidence(event, 1)" />
+              </label>
+            </div>
+            <div id="ev-box-1" class="aspect-video w-full rounded-lg bg-slate-900/5 border border-slate-200 flex flex-col items-center justify-center text-center p-4 overflow-hidden">
+              <svg class="w-10 h-10 text-slate-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span class="text-xs font-medium text-slate-500">Espacio reservado para captura de CMD</span>
+              <span class="text-[11px] text-slate-400 mt-0.5">Creación de directorios y uso de dir / tree</span>
+            </div>
+          </div>
+          <input type="text" value="Figura 1. Creación y listado de directorios en Símbolo del Sistema (CMD)." class="mt-3 w-full text-xs text-slate-600 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-blue-500" />
+        </div>
+
+        <!-- Marco 2 -->
+        <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 bg-slate-50/70 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono font-bold uppercase text-blue-700">Evidencia #02 · PowerShell</span>
+              <label class="no-print cursor-pointer text-xs bg-blue-700 hover:bg-blue-600 text-white px-2.5 py-1 rounded-md font-medium transition-colors">
+                Subir captura
+                <input type="file" accept="image/*" class="hidden" onchange="previewEvidence(event, 2)" />
+              </label>
+            </div>
+            <div id="ev-box-2" class="aspect-video w-full rounded-lg bg-blue-950/5 border border-slate-200 flex flex-col items-center justify-center text-center p-4 overflow-hidden">
+              <svg class="w-10 h-10 text-blue-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span class="text-xs font-medium text-slate-500">Espacio reservado para captura de PowerShell</span>
+              <span class="text-[11px] text-slate-400 mt-0.5">Ejecución de New-Item, Copy-Item y Move-Item</span>
+            </div>
+          </div>
+          <input type="text" value="Figura 2. Manipulación de archivos mediante cmdlets en Windows PowerShell." class="mt-3 w-full text-xs text-slate-600 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-blue-500" />
+        </div>
+
+        <!-- Marco 3 -->
+        <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 bg-slate-50/70 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono font-bold uppercase text-emerald-700">Evidencia #03 · Shell / Bash</span>
+              <label class="no-print cursor-pointer text-xs bg-emerald-700 hover:bg-emerald-600 text-white px-2.5 py-1 rounded-md font-medium transition-colors">
+                Subir captura
+                <input type="file" accept="image/*" class="hidden" onchange="previewEvidence(event, 3)" />
+              </label>
+            </div>
+            <div id="ev-box-3" class="aspect-video w-full rounded-lg bg-emerald-950/5 border border-slate-200 flex flex-col items-center justify-center text-center p-4 overflow-hidden">
+              <svg class="w-10 h-10 text-emerald-500 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span class="text-xs font-medium text-slate-500">Espacio reservado para captura de Bash</span>
+              <span class="text-[11px] text-slate-400 mt-0.5">Comandos mkdir -p, ls -la, cp, mv y rm en Linux/WSL</span>
+            </div>
+          </div>
+          <input type="text" value="Figura 3. Administración de directorios y permisos en entorno Shell/Bash." class="mt-3 w-full text-xs text-slate-600 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-blue-500" />
+        </div>
+
+        <!-- Marco 4 -->
+        <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 bg-slate-50/70 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono font-bold uppercase text-cyan-700">Evidencia #04 · Gestión de Procesos</span>
+              <label class="no-print cursor-pointer text-xs bg-cyan-700 hover:bg-cyan-600 text-white px-2.5 py-1 rounded-md font-medium transition-colors">
+                Subir captura
+                <input type="file" accept="image/*" class="hidden" onchange="previewEvidence(event, 4)" />
+              </label>
+            </div>
+            <div id="ev-box-4" class="aspect-video w-full rounded-lg bg-cyan-950/5 border border-slate-200 flex flex-col items-center justify-center text-center p-4 overflow-hidden">
+              <svg class="w-10 h-10 text-cyan-500 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span class="text-xs font-medium text-slate-500">Espacio reservado para captura de Procesos</span>
+              <span class="text-[11px] text-slate-400 mt-0.5">Consulta de PID con tasklist, Get-Process o ps aux</span>
+            </div>
+          </div>
+          <input type="text" value="Figura 4. Supervisión y filtrado de procesos activos mediante PID." class="mt-3 w-full text-xs text-slate-600 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-blue-500" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 09: DIAGNÓSTICO Y ERRORES FRECUENTES                          -->
+    <!-- ===================================================================== -->
+    <section id="sec-9" class="scroll-mt-24 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+      <div class="flex items-center gap-3 mb-5">
+        <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-mono text-xs font-bold">09</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Diagnóstico y errores frecuentes</h2>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-900 text-white">
+              <th class="py-3 px-4 font-semibold">Error / Mensaje en Terminal</th>
+              <th class="py-3 px-4 font-semibold">Entorno</th>
+              <th class="py-3 px-4 font-semibold">Causa probable</th>
+              <th class="py-3 px-4 font-semibold">Solución técnica</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-4 font-mono text-xs text-red-700 font-medium">Acceso denegado / Permission denied</td>
+              <td class="py-3 px-4 text-slate-600">Todos</td>
+              <td class="py-3 px-4 text-slate-600">Falta de privilegios de administrador o archivo en uso por otro proceso.</td>
+              <td class="py-3 px-4 text-slate-700">Ejecutar la terminal como Administrador (Windows) o anteponer <code class="font-mono text-xs bg-slate-100 px-1 rounded">sudo</code> (Linux).</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-4 font-mono text-xs text-red-700 font-medium">El sistema no puede encontrar la ruta especificada / No such file or directory</td>
+              <td class="py-3 px-4 text-slate-600">Todos</td>
+              <td class="py-3 px-4 text-slate-600">Error tipográfico en la ruta, espacios sin comillas o diferencia entre mayúsculas y minúsculas en Linux.</td>
+              <td class="py-3 px-4 text-slate-700">Verificar con <code class="font-mono text-xs bg-slate-100 px-1 rounded">dir</code> / <code class="font-mono text-xs bg-slate-100 px-1 rounded">ls</code>, usar autocompletado con <kbd class="px-1.5 py-0.5 text-xs bg-slate-200 rounded">Tab</kbd> y encerrar rutas con espacios entre comillas <code class="font-mono text-xs">"..."</code>.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-4 font-mono text-xs text-red-700 font-medium">La ejecución de scripts está deshabilitada en este sistema</td>
+              <td class="py-3 px-4 text-slate-600">PowerShell</td>
+              <td class="py-3 px-4 text-slate-600">La política de ejecución por defecto (<code class="font-mono text-xs">Restricted</code>) bloquea archivos <code class="font-mono text-xs">.ps1</code>.</td>
+              <td class="py-3 px-4 text-slate-700">Ejecutar <code class="font-mono text-xs bg-slate-100 px-1 rounded">Set-ExecutionPolicy RemoteSigned -Scope CurrentUser</code>.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-4 font-mono text-xs text-red-700 font-medium">El directorio no está vacío / Is a directory</td>
+              <td class="py-3 px-4 text-slate-600">CMD / Bash</td>
+              <td class="py-3 px-4 text-slate-600">Intentar borrar una carpeta con contenido usando <code class="font-mono text-xs">rmdir</code> o <code class="font-mono text-xs">rm</code> sin indicadores recursivos.</td>
+              <td class="py-3 px-4 text-slate-700">Usar <code class="font-mono text-xs bg-slate-100 px-1 rounded">rmdir /S /Q carpeta</code> en CMD o <code class="font-mono text-xs bg-slate-100 px-1 rounded">rm -r carpeta</code> en Bash.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 10: EVALUACIÓN / CUESTIONARIO INTERACTIVO                     -->
+    <!-- ===================================================================== -->
+    <section id="sec-10" class="scroll-mt-24 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+      <div class="flex items-center justify-between flex-wrap gap-3 mb-5">
+        <div class="flex items-center gap-3">
+          <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-mono text-xs font-bold">10</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Evaluación interactiva</h2>
+        </div>
+        <span id="quiz-score-badge" class="hidden px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800"></span>
+      </div>
+
+      <p class="text-sm text-slate-600 mb-6">
+        Responde las siguientes 5 preguntas para comprobar tu dominio sobre la administración de comandos en CMD, PowerShell y Shell/Bash.
+      </p>
+
+      <div id="quiz-container" class="space-y-6">
+        <!-- Preguntas renderizadas por JS -->
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <button onclick="gradeQuiz()" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold shadow-sm transition-colors">
+          Calificar cuestionario
+        </button>
+        <button onclick="resetQuiz()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition-colors">
+          Reiniciar respuestas
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 11: BIBLIOGRAFÍA Y DECLARACIÓN DE IA                          -->
+    <!-- ===================================================================== -->
+    <section id="sec-11" class="scroll-mt-24 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+      <div class="flex items-center gap-3 mb-5">
+        <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-mono text-xs font-bold">11</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Bibliografía y transparencia tecnológica</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+        <div class="space-y-3">
+          <h3 class="font-bold text-slate-800">Fuentes técnicas y documentación oficial</h3>
+          <ul class="space-y-2.5 text-slate-600 list-disc pl-5">
+            <li>
+              <strong>Microsoft Learn (2025).</strong> <em>Referencia de comandos de Windows (CMD) y administración de archivos</em>. Disponible en documentación oficial de Windows Server.
+            </li>
+            <li>
+              <strong>Microsoft Learn (2025).</strong> <em>Documentación oficial de PowerShell: Conceptos básicos de cmdlets y canalización de objetos</em>.
+            </li>
+            <li>
+              <strong>GNU Project (2024).</strong> <em>Bash Reference Manual — Bourne-Again SHell</em>. Free Software Foundation.
+            </li>
+            <li>
+              <strong>Tanenbaum, A. S. &amp; Bos, H.</strong> <em>Sistemas Operativos Modernos</em> (Capítulos de Sistemas de Archivos y Procesos). Pearson Educación.
+            </li>
+          </ul>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-500"></span>
+            <h3 class="font-bold text-slate-800">Declaración de uso de herramientas de IA</h3>
+          </div>
+          <p class="text-slate-600 leading-relaxed text-xs sm:text-sm">
+            En conformidad con las buenas prácticas académicas de la especialidad de Programación, se declara que se utilizó asistencia de Inteligencia Artificial Generativa (<strong>Google Gemini</strong>) como apoyo para la estructuración pedagógica del sitio web, la síntesis de tablas comparativas de comandos y el diseño de diagramas vectoriales (SVG), siendo todo el contenido técnico verificado y probado por los integrantes del <strong>Grupo 1</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- LÓGICA JAVASCRIPT AUTOCONTENIDA                                         -->
+  <!-- ======================================================================= -->
+  <script>
+    // 1. Notificación Toast no bloqueante
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msg = document.getElementById('toast-msg');
+      msg.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    // 2. Navegación móvil (Drawer)
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    const menuToggle = document.getElementById('menu-toggle');
+
+    function toggleMobileMenu(forceClose = false) {
+      const isOpen = !sidebar.classList.contains('-translate-x-full');
+      if (isOpen || forceClose) {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      } else {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      }
+    }
+
+    menuToggle.addEventListener('click', () => toggleMobileMenu());
+    backdrop.addEventListener('click', () => toggleMobileMenu(true));
+
+    // Resaltado activo en el menú al hacer scroll
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = document.querySelectorAll('section[id]');
+
+    navLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth < 1024) toggleMobileMenu(true);
+      });
+    });
+
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(sec => {
+        const top = sec.offsetTop - 130;
+        if (window.scrollY >= top) current = sec.getAttribute('id');
+      });
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + current) {
+          link.classList.add('active');
+        }
+      });
+    });
+
+    // 3. Guardar/Cargar metadatos del grupo en localStorage
+    function saveGroupMeta() {
+      const meta = {
+        members: document.getElementById('meta-members').value,
+        course: document.getElementById('meta-course').value,
+        subject: document.getElementById('meta-subject').value,
+        date: document.getElementById('meta-date').value
+      };
+      try {
+        localStorage.setItem('so_grupo1_meta', JSON.stringify(meta));
+        showToast('Ficha del equipo guardada correctamente');
+      } catch (e) {
+        showToast('Datos actualizados en la vista actual');
+      }
+    }
+
+    function loadGroupMeta() {
+      try {
+        const saved = localStorage.getItem('so_grupo1_meta');
+        if (saved) {
+          const meta = JSON.parse(saved);
+          if (meta.members) document.getElementById('meta-members').value = meta.members;
+          if (meta.course) document.getElementById('meta-course').value = meta.course;
+          if (meta.subject) document.getElementById('meta-subject').value = meta.subject;
+          if (meta.date) document.getElementById('meta-date').value = meta.date;
+        }
+      } catch (e) {}
+    }
+
+    // 4. Pestañas del Tutorial Práctico
+    function switchTab(tabName) {
+      const panels = document.querySelectorAll('.tab-panel');
+      const btns = document.querySelectorAll('.tab-btn');
+
+      panels.forEach(p => p.classList.add('hidden'));
+      btns.forEach(b => {
+        b.classList.remove('bg-slate-900', 'bg-blue-800', 'bg-emerald-800', 'text-white', 'shadow-xs');
+        b.classList.add('text-slate-600');
+        b.setAttribute('aria-selected', 'false');
+      });
+
+      document.getElementById('panel-' + tabName).classList.remove('hidden');
+      const activeBtn = document.getElementById('tab-' + tabName);
+      activeBtn.classList.remove('text-slate-600');
+      activeBtn.classList.add('text-white', 'shadow-xs');
+      activeBtn.setAttribute('aria-selected', 'true');
+
+      if (tabName === 'cmd') activeBtn.classList.add('bg-slate-900');
+      if (tabName === 'ps') activeBtn.classList.add('bg-blue-800');
+      if (tabName === 'bash') activeBtn.classList.add('bg-emerald-800');
+    }
+
+    // Copiar bloques de código al portapapeles
+    function copyCode(elementId) {
+      const text = document.getElementById(elementId).innerText;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Comandos copiados al portapapeles');
+      } catch (err) {
+        showToast('No se pudo copiar automáticamente');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // 5. Laboratorio Práctico: Tabla Editable
+    const defaultLabRows = [
+      { terminal: 'CMD', cmd: 'mkdir C:\\Lab_Grupo1\\test', expected: 'Crea la carpeta test sin errores', obtained: 'Directorio creado correctamente', status: 'Exitoso' },
+      { terminal: 'PowerShell', cmd: 'New-Item notas.txt -Value "Hola"', expected: 'Crea archivo con contenido', obtained: 'Archivo generado (Mode -a----)', status: 'Exitoso' },
+      { terminal: 'Bash', cmd: 'ls -la ~/lab_grupo1', expected: 'Lista archivos ocultos y permisos', obtained: 'Permisos drwxr-xr-x mostrados', status: 'Exitoso' },
+      { terminal: 'PowerShell', cmd: 'Get-Process | Select -First 3', expected: 'Muestra los 3 primeros procesos y su PID', obtained: 'Tabla con Id y ProcessName', status: 'Exitoso' }
+    ];
+
+    function renderLabRows(rows) {
+      const tbody = document.getElementById('lab-tbody');
+      tbody.innerHTML = '';
+      rows.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+        tr.innerHTML = `
+          <td class="p-2">
+            <select class="w-full bg-white border border-slate-200 rounded-md px-2 py-1 font-mono text-xs">
+              <option value="CMD" ${row.terminal === 'CMD' ? 'selected' : ''}>CMD</option>
+              <option value="PowerShell" ${row.terminal === 'PowerShell' ? 'selected' : ''}>PowerShell</option>
+              <option value="Bash" ${row.terminal === 'Bash' ? 'selected' : ''}>Bash</option>
+            </select>
+          </td>
+          <td class="p-2"><input type="text" value="${escapeHtml(row.cmd)}" class="w-full bg-white border border-slate-200 rounded-md px-2 py-1 font-mono text-xs" /></td>
+          <td class="p-2"><input type="text" value="${escapeHtml(row.expected)}" class="w-full bg-white border border-slate-200 rounded-md px-2 py-1 text-xs" /></td>
+          <td class="p-2"><input type="text" value="${escapeHtml(row.obtained)}" class="w-full bg-white border border-slate-200 rounded-md px-2 py-1 text-xs" /></td>
+          <td class="p-2">
+            <select class="w-full bg-white border border-slate-200 rounded-md px-2 py-1 text-xs font-semibold ${row.status === 'Exitoso' ? 'text-emerald-700' : 'text-amber-700'}">
+              <option value="Exitoso" ${row.status === 'Exitoso' ? 'selected' : ''}>Exitoso</option>
+              <option value="Pendiente" ${row.status === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+              <option value="Error" ${row.status === 'Error' ? 'selected' : ''}>Error</option>
+            </select>
+          </td>
+          <td class="p-2 text-center no-print">
+            <button onclick="deleteLabRow(this)" title="Eliminar fila" class="text-slate-400 hover:text-red-600 font-bold px-1.5 py-0.5 rounded">×</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function addLabRow() {
+      const current = getLabDataFromDOM();
+      current.push({ terminal: 'CMD', cmd: '', expected: '', obtained: '', status: 'Pendiente' });
+      renderLabRows(current);
+    }
+
+    function deleteLabRow(btn) {
+      const tr = btn.closest('tr');
+      tr.remove();
+    }
+
+    function getLabDataFromDOM() {
+      const rows = [];
+      document.querySelectorAll('#lab-tbody tr').forEach(tr => {
+        const inputs = tr.querySelectorAll('input, select');
+        rows.push({
+          terminal: inputs[0].value,
+          cmd: inputs[1].value,
+          expected: inputs[2].value,
+          obtained: inputs[3].value,
+          status: inputs[4].value
+        });
+      });
+      return rows;
+    }
+
+    function saveLabTable() {
+      try {
+        localStorage.setItem('so_grupo1_lab', JSON.stringify(getLabDataFromDOM()));
+        showToast('Bitácora de laboratorio guardada');
+      } catch (e) {
+        showToast('Cambios registrados en pantalla');
+      }
+    }
+
+    function resetLabTable() {
+      localStorage.removeItem('so_grupo1_lab');
+      renderLabRows(defaultLabRows);
+      showToast('Bitácora restaurada a valores iniciales');
+    }
+
+    function loadLabTable() {
+      try {
+        const saved = localStorage.getItem('so_grupo1_lab');
+        if (saved) {
+          renderLabRows(JSON.parse(saved));
+          return;
+        }
+      } catch (e) {}
+      renderLabRows(defaultLabRows);
+    }
+
+    // 6. Previsualización de Capturas de Evidencia
+    function previewEvidence(event, index) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const box = document.getElementById('ev-box-' + index);
+        box.innerHTML = `<img src="${e.target.result}" alt="Evidencia ${index}" class="w-full h-full object-contain rounded-md" />`;
+        showToast('Captura #' + index + ' cargada en el marco');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // 7. Cuestionario Interactivo de 5 Preguntas
+    const quizData = [
+      {
+        q: '1. ¿Cuál es la principal diferencia arquitectónica de PowerShell frente a CMD y Bash tradicionales?',
+        options: [
+          'PowerShell solo funciona en sistemas operativos Linux.',
+          'PowerShell procesa y canaliza objetos .NET estructurados en lugar de únicamente texto plano.',
+          'PowerShell no permite administrar archivos ni procesos del sistema.'
+        ],
+        correct: 1,
+        explanation: 'Correcto: Los cmdlets de PowerShell devuelven objetos .NET con propiedades y métodos, evitando tener que recortar texto manualmente.'
+      },
+      {
+        q: '2. ¿Qué carácter se utiliza como separador estándar de directorios en las rutas de Shell/Bash (Linux/Unix)?',
+        options: [
+          'La barra invertida ( \\ )',
+          'La barra diagonal ( / )',
+          'El punto y coma ( ; )'
+        ],
+        correct: 1,
+        explanation: 'Correcto: Los sistemas Unix/Linux utilizan la barra diagonal (/) partiendo desde la raíz única /.'
+      },
+      {
+        q: '3. En Bash (Linux), ¿qué comando permite crear una carpeta junto con sus directorios padres intermedios si aún no existen?',
+        options: [
+          'mkdir -p ruta/subcarpeta',
+          'touch -r ruta/subcarpeta',
+          'cp -f ruta/subcarpeta'
+        ],
+        correct: 0,
+        explanation: 'Correcto: La opción -p (parents) en mkdir crea toda la jerarquía necesaria sin arrojar error si los directorios ya existen.'
+      },
+      {
+        q: '4. ¿Qué par de comandos permite consultar la lista de procesos activos en CMD y PowerShell respectivamente?',
+        options: [
+          'dir y Get-ChildItem',
+          'tasklist y Get-Process',
+          'ipconfig y Get-NetIPAddress'
+        ],
+        correct: 1,
+        explanation: 'Correcto: tasklist lista los procesos y su PID en CMD, mientras que Get-Process cumple esa función en PowerShell.'
+      },
+      {
+        q: '5. Si deseas mover o renombrar un archivo llamado "borrador.txt" a "final.txt" en Bash, ¿qué comando utilizas?',
+        options: [
+          'cp borrador.txt final.txt',
+          'rm borrador.txt final.txt',
+          'mv borrador.txt final.txt'
+        ],
+        correct: 2,
+        explanation: 'Correcto: En entornos Unix/Linux, el comando mv (move) se utiliza tanto para trasladar archivos de ubicación como para renombrarlos.'
+      }
+    ];
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = '';
+      quizData.forEach((item, qIdx) => {
+        const div = document.createElement('div');
+        div.className = 'p-4 sm:p-5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3';
+        let optsHtml = '';
+        item.options.forEach((opt, oIdx) => {
+          optsHtml += `
+            <label class="flex items-start gap-3 p-2.5 rounded-lg border border-transparent hover:bg-white hover:border-slate-200 cursor-pointer transition-colors">
+              <input type="radio" name="q-${qIdx}" value="${oIdx}" class="mt-0.5 text-blue-600 focus:ring-blue-500" />
+              <span class="text-xs sm:text-sm text-slate-700">${opt}</span>
+            </label>
+          `;
+        });
+        div.innerHTML = `
+          <p class="font-semibold text-slate-900 text-sm sm:text-base">${item.q}</p>
+          <div class="space-y-1">${optsHtml}</div>
+          <div id="feedback-${qIdx}" class="hidden text-xs sm:text-sm p-3 rounded-lg font-medium"></div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function gradeQuiz() {
+      let score = 0;
+      let answered = 0;
+      quizData.forEach((item, qIdx) => {
+        const selected = document.querySelector(`input[name="q-${qIdx}"]:checked`);
+        const fb = document.getElementById(`feedback-${qIdx}`);
+        fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-red-50', 'text-red-800', 'border-red-200', 'border');
+
+        if (!selected) {
+          fb.textContent = 'Por favor selecciona una alternativa antes de calificar.';
+          fb.classList.add('bg-amber-50', 'text-amber-800', 'border', 'border-amber-200');
+          return;
+        }
+        answered++;
+        const val = parseInt(selected.value, 10);
+        if (val === item.correct) {
+          score++;
+          fb.textContent = item.explanation;
+          fb.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200');
+        } else {
+          fb.textContent = 'Incorrecto. ' + item.explanation;
+          fb.classList.add('bg-red-50', 'text-red-800', 'border', 'border-red-200');
+        }
+      });
+
+      const badge = document.getElementById('quiz-score-badge');
+      badge.textContent = `Puntaje obtenido: ${score} / ${quizData.length}`;
+      badge.classList.remove('hidden');
+      showToast(`Evaluación calificada: ${score} de ${quizData.length} aciertos`);
+    }
+
+    function resetQuiz() {
+      renderQuiz();
+      document.getElementById('quiz-score-badge').classList.add('hidden');
+      showToast('Cuestionario reiniciado');
+    }
+
+    // Inicialización al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      loadGroupMeta();
+      loadLabTable();
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>
